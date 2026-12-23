@@ -22,7 +22,7 @@ Setiap fitur punya kode, dan commit memakai kode tersebut, misalnya `feat(F02): 
 | F03 | Meja & spot, generate kartu QR | ✅ |
 | F04 | Web profil & katalog menu | ✅ |
 | F05 | Pemesanan lewat QR: keranjang, checkout, status pesanan | ✅ |
-| F06 | Papan pesanan real-time & mode kasir | ⏳ |
+| F06 | Papan pesanan real-time & mode kasir | ✅ |
 | F07 | Dashboard owner & laporan | ⏳ |
 | F08 | Pipeline foto produk | ⏳ |
 | F09 | Pembayaran online (Midtrans) | ⏳ |

@@ -2,16 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\OrderStatus;
+use App\Actions\PlaceOrder;
 use App\Models\CafeTable;
 use App\Models\Order;
-use App\Models\Product;
-use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -61,73 +56,11 @@ class OrderController extends Controller
             'notes' => ['nullable', 'string', 'max:200'],
         ], [], ['customer_name' => 'nama panggilan']);
 
-        $products = Product::with('optionGroups.options', 'category')
-            ->whereIn('id', collect($data['items'])->pluck('product_id'))->get()->keyBy('id');
-
-        // Harga selalu dihitung ulang di server; harga dari browser tidak dipakai.
-        $lines = collect($data['items'])->map(function (array $item, int $i) use ($products) {
-            $product = $products->get($item['product_id']);
-            if (! $product || ! $product->is_available || ! $product->category->is_active) {
-                throw ValidationException::withMessages(["items.$i" => 'Menu ini sedang tidak tersedia.']);
-            }
-
-            $chosen = collect($item['option_ids'] ?? [])->unique();
-            $options = collect();
-            foreach ($product->optionGroups as $group) {
-                $picked = $group->options->whereIn('id', $chosen);
-                if (($group->is_required && $picked->isEmpty()) || ($group->type === 'single' && $picked->count() > 1)) {
-                    throw ValidationException::withMessages(["items.$i" => "Pilih {$group->name} untuk {$product->name}."]);
-                }
-                $options = $options->merge($picked);
-            }
-            if ($options->count() !== $chosen->count()) {
-                throw ValidationException::withMessages(["items.$i" => 'Opsi tidak cocok dengan menu.']);
-            }
-
-            $unit = $product->price + $options->sum('extra_price');
-
-            return compact('product', 'options', 'unit') + ['qty' => $item['quantity'], 'notes' => $item['notes'] ?? null];
-        });
-
-        $subtotal = $lines->sum(fn ($l) => $l['unit'] * $l['qty']);
-        $tax = intdiv($subtotal * (int) Setting::get('tax_percent'), 100);
-        $service = intdiv($subtotal * (int) Setting::get('service_percent'), 100);
-
-        $order = DB::transaction(function () use ($table, $data, $lines, $subtotal, $tax, $service) {
-            $order = Order::create([
-                'code' => 'CF-'.now()->format('ymd').'-'.Str::upper(Str::random(5)),
-                'cafe_table_id' => $table->id,
-                'source' => 'qr',
-                'serving_method' => $table->isGeneral() ? 'pickup' : 'delivered',
-                // shortcut: nomor antrean dihitung dari jumlah pesanan pickup hari ini; bisa dobel saat dua pesanan masuk di detik yang sama, pakai counter atomik kalau ramai.
-                'queue_number' => $table->isGeneral()
-                    ? 'A-'.str_pad((string) (Order::whereDate('created_at', today())->where('serving_method', 'pickup')->count() + 1), 3, '0', STR_PAD_LEFT)
-                    : null,
-                'customer_name' => $data['customer_name'] ?? null,
-                'status' => OrderStatus::Pending,
-                'payment_method' => 'cashier',
-                'subtotal' => $subtotal,
-                'tax' => $tax,
-                'service_charge' => $service,
-                'total' => $subtotal + $tax + $service,
-                'notes' => $data['notes'] ?? null,
-                'expires_at' => now()->addMinutes(self::EXPIRES_MINUTES),
-            ]);
-
-            foreach ($lines as $l) {
-                $item = $order->items()->create([
-                    'product_id' => $l['product']->id,
-                    'product_name' => $l['product']->name,
-                    'unit_price' => $l['unit'],
-                    'quantity' => $l['qty'],
-                    'subtotal' => $l['unit'] * $l['qty'],
-                    'notes' => $l['notes'],
-                ]);
-                $item->options()->createMany($l['options']->map(fn ($o) => ['option_name' => $o->name, 'extra_price' => $o->extra_price])->all());
-            }
-
-            return $order;
-        });
+        $order = (new PlaceOrder)($data['items'], $table, 'qr', [
+            'customer_name' => $data['customer_name'] ?? null,
+            'notes' => $data['notes'] ?? null,
+            'expires_at' => now()->addMinutes(self::EXPIRES_MINUTES),
+        ]);
 
         $request->session()->push('my_orders', $order->code);
 
