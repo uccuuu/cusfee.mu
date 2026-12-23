@@ -24,7 +24,7 @@ class Setting extends Model
         'tax_percent' => '10',
         'service_percent' => '0',
         'opening_hours' => '08.00 – 22.00',
-        'address' => 'Jl. Contoh No. 1, Makassar',
+        'address' => 'Panakkukang, Makassar', // jalan & kecamatan saja, tanpa nomor rumah
         'instagram' => 'cusfee.mu',
         'showcase_mode' => '1',
     ];

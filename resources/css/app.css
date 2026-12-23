@@ -49,3 +49,78 @@
         scroll-behavior: auto !important;
     }
 }
+
+/* ---------- Komponen dasar (satu gaya tombol, satu gaya kartu) ---------- */
+@layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8;
+    }
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center rounded-full px-5 text-[15px] font-semibold whitespace-nowrap transition duration-200 ease-out select-none;
+    }
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+    .btn:active {
+        transform: translateY(0) scale(0.97);
+    }
+    .btn:focus-visible,
+    .card-lift:focus-visible,
+    .link-draw:focus-visible {
+        @apply outline-2 outline-offset-3 outline-accent;
+    }
+    .btn-solid {
+        @apply bg-espresso text-oat hover:bg-[#3a302a];
+    }
+    .btn-ghost {
+        @apply border-[1.5px] border-espresso text-espresso hover:bg-latte;
+    }
+    .card-lift {
+        @apply cursor-pointer rounded-[16px] transition duration-200 ease-out;
+    }
+    .card-lift:hover {
+        transform: translateY(-2px);
+    }
+    .card-lift:active {
+        transform: translateY(0) scale(0.985);
+    }
+    .photo-zoom {
+        @apply transition-transform duration-500 ease-out;
+    }
+    .card-lift:hover .photo-zoom {
+        transform: scale(1.03);
+    }
+    .link-draw {
+        background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+        transition: background-size 0.25s ease-out;
+    }
+    .link-draw:hover {
+        background-size: 100% 1.5px;
+    }
+    /* Tepi bawah bergerigi untuk elemen bergaya struk kasir. */
+    .receipt {
+        --zz: 10px;
+        mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+        padding-bottom: calc(var(--zz) + 16px);
+    }
+}
+
+/* Hero masuk sekali saat halaman dibuka. */
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+}
+[data-enter] > * {
+    animation: enter 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+[data-enter] > *:nth-child(2) {
+    animation-delay: 0.08s;
+}
+[data-enter] > *:nth-child(3) {
+    animation-delay: 0.16s;
+}
+[data-enter] > *:nth-child(4) {
+    animation-delay: 0.24s;
+}
