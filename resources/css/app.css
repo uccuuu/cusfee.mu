@@ -1,0 +1,51 @@
+@import 'tailwindcss';
+
+/* Font di-host sendiri lewat @fontsource (subset Latin, WOFF2, font-display: swap). */
+@import '@fontsource-variable/bricolage-grotesque/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import '@fontsource/space-mono/latin-400.css';
+@import '@fontsource/space-mono/latin-700.css';
+@import '@fontsource/caveat/latin-600.css';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * Design tokens cusfee.mu.
+ * Semua warna dan font brand dikumpulkan di sini supaya mudah diganti
+ * untuk klien lain (fitur pengaturan branding).
+ */
+@theme {
+    /* Font */
+    --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif; /* judul, logo, angka KPI */
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif; /* teks & UI */
+    --font-mono: 'Space Mono', ui-monospace, monospace; /* harga, label, struk */
+    --font-hand: 'Caveat', cursive; /* catatan barista, maksimal 1–2 per layar */
+
+    /* Warna dasar (netral, juga latar foto produk) */
+    --color-oat: #f6f1e7;
+    --color-latte: #ede3d1;
+    --color-crema: #c9bca8;
+    --color-mocha: #6b5e54;
+    --color-espresso: #1f1a17;
+
+    /* Aksen: SEMENTARA memakai palet 2 (krem & kobalt). Ganti saat palet final dipilih. */
+    --color-accent: #3a4ddb;
+}
+
+@layer base {
+    html {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
