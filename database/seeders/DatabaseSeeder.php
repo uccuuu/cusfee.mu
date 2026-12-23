@@ -3,18 +3,15 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
 
     /**
      * Seed the application's database.
      *
-     * Akun contoh untuk pengembangan lokal. Password: "password".
-     * Data menu, meja, dan pesanan contoh menyusul bersama migrasi fase 1.
+     * Data contoh untuk lokal dan mode showcase. Password akun: "password".
      */
     public function run(): void
     {
@@ -27,5 +24,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin cusfee.mu',
             'email' => 'admin@cusfee.test',
         ]);
+
+        $this->call([MenuSeeder::class, TableSeeder::class, DemoOrderSeeder::class]);
     }
 }
