@@ -56,7 +56,7 @@
                             @if (in_array($status, ['pending', 'paid']))
                                 <x-filament::button size="sm" color="gray" class="flex-1" wire:click="cancel({{ $order->id }})" wire:confirm="Batalkan pesanan {{ $order->code }}?">Batal</x-filament::button>
                             @endif
-                            <x-filament::button size="sm" class="flex-[2]" wire:click="advance({{ $order->id }})">{{ $col['action'] }}</x-filament::button>
+                            <x-filament::button size="sm" class="flex-[2]" wire:click="advance({{ $order->id }}, '{{ $status }}')">{{ $col['action'] }}</x-filament::button>
                         </div>
                     </article>
                 @empty

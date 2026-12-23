@@ -35,6 +35,7 @@ class AdminPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->login()
             ->brandName('cusfee.mu')
+            ->defaultAvatarProvider(\App\Filament\InitialsAvatarProvider::class)
             ->colors([
                 // Aksen sementara (palet 2: krem & kobalt). Ganti saat palet final dipilih.
                 'primary' => Color::hex('#3A4DDB'),

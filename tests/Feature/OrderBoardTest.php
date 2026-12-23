@@ -25,14 +25,15 @@ class OrderBoardTest extends TestCase
         $this->get('/admin/order-board')->assertOk()->assertSee('CF-1');
 
         $board = Livewire::test(OrderBoard::class);
-        foreach ([OrderStatus::Paid, OrderStatus::Processing, OrderStatus::Ready, OrderStatus::Completed] as $expected) {
-            $board->call('advance', $order->id);
-            $this->assertSame($expected, $order->fresh()->status);
-        }
+        $board->call('advance', $order->id, 'pending');
+        $board->call('advance', $order->id, 'pending'); // klik ganda staf lain: tidak melompat ke "Diproses"
+        $this->assertSame(OrderStatus::Paid, $order->fresh()->status);
         $this->assertNotNull($order->fresh()->paid_at);
 
-        $board->call('advance', $order->id); // selesai tidak bergerak lagi
-        $this->assertSame(OrderStatus::Completed, $order->fresh()->status);
+        foreach (['paid' => OrderStatus::Processing, 'processing' => OrderStatus::Ready, 'ready' => OrderStatus::Completed] as $from => $expected) {
+            $board->call('advance', $order->id, $from);
+            $this->assertSame($expected, $order->fresh()->status);
+        }
     }
 
     public function test_cashier_records_a_paid_pickup_order(): void

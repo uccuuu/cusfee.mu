@@ -52,23 +52,22 @@ class OrderBoard extends Page
         ])->map(fn ($meta, $status) => ['title' => $meta[0], 'action' => $meta[1], 'orders' => $orders->get($status, collect())]);
     }
 
-    public function advance(int $id): void
+    /** Atomik: hanya berpindah bila status masih sama dengan yang dilihat staf (hindari klik ganda melompati tahap). */
+    public function advance(int $id, string $from): void
     {
-        $order = Order::findOrFail($id);
-        $next = self::NEXT[$order->status->value] ?? null;
-        if (! $next) {
-            return; // sudah diubah staf lain
+        $next = self::NEXT[$from] ?? null;
+        if ($next) {
+            Order::whereKey($id)->where('status', $from)
+                ->update(['status' => $next] + ($next === OrderStatus::Paid ? ['paid_at' => now()] : []));
         }
-
-        $order->update(['status' => $next] + ($next === OrderStatus::Paid ? ['paid_at' => now()] : []));
     }
 
     public function cancel(int $id): void
     {
-        $order = Order::findOrFail($id);
-        if (in_array($order->status, [OrderStatus::Pending, OrderStatus::Paid], true)) {
-            $order->update(['status' => OrderStatus::Cancelled]);
-            Notification::make()->title("Pesanan {$order->code} dibatalkan")->send();
+        $changed = Order::whereKey($id)->whereIn('status', [OrderStatus::Pending, OrderStatus::Paid])
+            ->update(['status' => OrderStatus::Cancelled]);
+        if ($changed) {
+            Notification::make()->title('Pesanan dibatalkan')->send();
         }
     }
 }
