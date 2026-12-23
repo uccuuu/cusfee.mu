@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use App\Enums\OrderStatus;
+use App\Models\Order;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Batalkan pesanan QR yang belum dibayar setelah batas waktunya.
+Schedule::call(fn () => Order::where('status', OrderStatus::Pending)
+    ->where('expires_at', '<', now())
+    ->update(['status' => OrderStatus::Cancelled]))->everyMinute()->name('orders:expire');
